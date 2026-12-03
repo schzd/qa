@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-first QA Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a AAA game site for a QA engineer: cinematic, few words, every block a thing you look at or play
+   IDEA   the career as a campaign: chapters, a playable HQ, a visual-novel scene where the human gate is the choice
+   PICTURE a full-bleed render of the Pegasus under a HUD strip; then the QA HQ tower; then HUD diagrams
+   COLOUR olive-black night, bone text, signal lime for agents and the one action, amber only for the human
+   TYPE   Chakra Petch for display and numerals, system UI for reading, mono for HUD labels; LAYOUT full-bleed chapters, phone stacks */
+:root{color-scheme:dark;--ink:#0e0f0c;--deep:#090a08;--panel:#16170f;--panel2:#1b1c16;--line:rgb(238 237 230/.10);--line2:rgb(238 237 230/.18);--bone:#eeede6;--muted:#b3b6a6;--dim:#8d907f;--lime:#dcff48;--limeh:#e8ff86;--limel:rgb(220 255 72/.38);--limew:rgb(220 255 72/.08);--limei:#d4e39a;--amber:#ffa23a;--amberw:rgb(255 162 58/.09);--fd:'Chakra Petch','Segoe UI',system-ui,sans-serif;--fu:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fm:ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace;--cut:10px;--wrap:1240px;--g:16px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+@media(min-width:720px){:root{--g:32px}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--bone);font:16px/1.55 var(--fu);overflow-x:clip}
+a{color:var(--bone);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+::selection{background:var(--lime);color:var(--ink)}
+h1,h2,h3{margin:0;font-family:var(--fd);font-weight:600;line-height:1.05;text-wrap:balance}
+p{margin:0}
+.wrap{width:min(100% - 2*var(--g),var(--wrap));margin-inline:auto}
+.hud{font:500 12px/1.4 var(--fm);color:var(--dim)}
+.cut{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;cursor:pointer;text-decoration:none;white-space:nowrap;font:600 15px/1 var(--fu);color:var(--ink);background:var(--lime);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.btn:hover{background:var(--limeh)}
+.btn.ghost{color:var(--bone);background:rgb(14 15 12/.55);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--bone)}
+.btn:disabled{background:#2a2c24;color:var(--dim);cursor:not-allowed}
+.tri{display:inline-block;width:11px;height:10px;background:var(--amber);clip-path:polygon(50% 0,100% 100%,0 100%);flex:none}
+.sq{display:inline-block;width:9px;height:9px;background:var(--lime);flex:none}
+/* top bar */
+.top{position:fixed;inset:0 0 auto;z-index:30;background:linear-gradient(rgb(9 10 8/.92),rgb(9 10 8/.6));backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 17px/1 var(--fd)}
+.brand i{width:26px;height:26px;display:grid;place-items:center;background:var(--lime);color:var(--ink);font:700 11px/1 var(--fd);font-style:normal;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;padding:8px 10px;color:var(--muted);font:500 14px var(--fu);text-decoration:none}
+.nav a:hover{color:var(--bone)}
+@media(max-width:860px){.top .wrap{flex-wrap:wrap;row-gap:0}.nav{order:3;width:100%;margin:0 calc(-1*var(--g));padding:0 var(--g);width:calc(100% + 2*var(--g));border-top:1px solid var(--line)}.nav a{padding:9px 10px;font-size:13px}html{scroll-padding-top:104px}}
+/* particle world: one fixed field behind the page, a shape per chapter */
+#pc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#pc.on{opacity:1}
+#pc.still{position:absolute;height:100vh}
+main{position:relative;z-index:1}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:96px 0 40px}
+.hero .hud{color:var(--limei);margin-bottom:16px}
+.hero h1{font-size:clamp(46px,7.4vw,112px);font-weight:700;line-height:.92;letter-spacing:-.02em}
+.hero h1 em{display:block;font-style:normal;color:var(--lime);text-shadow:0 0 36px rgb(220 255 72/.35)}
+.hero .lede{margin-top:20px;font-size:clamp(17px,1.6vw,21px);color:var(--muted);max-width:34ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero .hudbar{gap:0 18px}
+.hero .hudbar b{font-size:clamp(22px,2.2vw,32px)}
+.hero .scroll{position:absolute;left:50%;bottom:18px;translate:-50% 0;color:var(--dim)}
+@media(min-width:861px){.hero .in{max-width:56%}.chh{min-height:54vh;align-content:center;padding-right:48%}}
+@media(max-width:860px){.hero{align-items:end;padding:min(42vh,340px) 0 64px}.chh{padding-top:min(34vh,270px)}}
+@media(min-width:861px) and (max-width:1100px){.chh{padding-right:42%}.hero .in{max-width:60%}}
+@media(max-height:560px) and (min-width:861px){.hero{padding-top:72px}.hero h1{font-size:clamp(40px,11vh,72px)}.chh{min-height:70vh}}
+.hudbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:44px;border-top:1px solid var(--line2)}
+.hudbar div{padding:14px 18px 0 0}
+.hudbar b{display:block;font:700 clamp(24px,3vw,38px)/1 var(--fd);font-variant-numeric:tabular-nums}
+.hudbar b.k{color:var(--lime)}
+.hudbar span{font:500 12px/1.4 var(--fm);color:var(--dim)}
+.credit{position:absolute;right:var(--g);top:76px;font:500 11px var(--fm);color:rgb(238 237 230/.5)}
+@media(max-width:640px){.hudbar{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.credit{display:none}}
+/* chapters */
+.ch{padding:clamp(72px,9vw,128px) 0;position:relative}
+.ch+.ch{border-top:1px solid var(--line)}
+.chh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 22px;align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.num{font:700 clamp(64px,9vw,128px)/.8 var(--fd);color:transparent;-webkit-text-stroke:1.5px var(--line2)}
+.chh h2{font-size:clamp(30px,4vw,52px)}
+.chh p{grid-column:2;margin-top:10px;color:var(--muted);max-width:60ch;font-size:17px}
+@media(max-width:560px){.chh{grid-template-columns:minmax(0,1fr)}.num{font-size:56px;margin-bottom:6px}.chh p{grid-column:1}}
+/* frame: HUD corners */
+.frame{position:relative;padding:10px;background:var(--deep);border:1px solid var(--line)}
+.frame::before,.frame::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--lime);pointer-events:none}
+.frame::before{left:-2px;top:-2px;border-right:0;border-bottom:0}
+.frame::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
+.hq-host{position:relative;display:block;contain:layout paint style;aspect-ratio:16/10;max-height:calc(100vh - 140px);background:#07060d;overflow:hidden}
+.hq-host.on{aspect-ratio:auto;max-height:none;background:none}
+.hq-wait{position:absolute;inset:0;display:grid;place-items:center;color:#34372c;font:700 clamp(28px,5vw,56px)/1 var(--fd)}
+.hq-host.on .hq-wait{display:none}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin-top:12px;color:var(--dim);font-size:14px}
+.cap b{color:var(--bone);font-weight:600}
+/* flow diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 0;margin:0;padding:0;list-style:none}
+.flow li{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line2);background:var(--panel2);font:500 14px/1.25 var(--fu)}
+.flow li+li{margin-left:26px;position:relative}
+.flow li+li::before{content:"";position:absolute;left:-21px;top:50%;width:16px;height:1px;background:var(--dim)}
+.flow li+li::after{content:"";position:absolute;left:-8px;top:calc(50% - 3px);border:3px solid transparent;border-left:4px solid var(--dim)}
+.flow .m{border-color:var(--limel);background:var(--limew);color:var(--limei)}
+.flow .t,.flow .c{font:500 13px var(--fm);color:var(--bone)}
+.flow .c{border-style:solid;background:#12130f}
+.flow .h{border-color:var(--amber);background:var(--amberw);color:var(--bone)}
+.flow .o{color:var(--bone);font-weight:600}
+.flow .in{color:var(--muted)}
+.flow .x{border-style:dashed;color:var(--dim);background:none}
+.flow.big li{padding:16px 20px;font:600 clamp(15px,1.6vw,19px)/1.1 var(--fd)}
+.flow.big li.h{padding:22px 26px;font-size:clamp(17px,2vw,24px);box-shadow:0 0 0 4px var(--amberw),0 0 40px rgb(255 162 58/.18)}
+.branch{display:flex;align-items:center;gap:10px;margin-top:10px;padding-left:14px;border-left:1px dashed var(--line2)}
+.branch .hud{flex:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px}
+.keys span{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--fm);color:var(--dim)}
+.keys i{width:12px;height:12px;border:1px solid var(--line2)}
+.keys .m{border-color:var(--limel);background:var(--limew)}.keys .h{border-color:var(--amber);background:var(--amberw)}.keys .x{border-style:dashed}
+/* visual novel */
+.vn{position:relative;margin-top:44px;min-height:520px;display:grid;grid-template-rows:1fr auto;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(ellipse 70% 60% at 70% 30%,rgb(220 255 72/.07),transparent 70%),linear-gradient(180deg,#14160f,#0a0b08)}
+.vn-bg{position:absolute;inset:0;background:url(media/pegasus-3.webp) center/cover;opacity:.18;filter:grayscale(.4)}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;padding:24px 24px 26px;gap:24px}
+.who{display:grid;justify-items:center;gap:8px;transition:opacity .25s,transform .25s;opacity:.35;transform:translateY(8px)}
+.who.on{opacity:1;transform:none}
+.who svg{width:min(190px,36vw);height:auto}
+.inv{position:absolute;top:20px;right:20px;width:min(340px,46%);padding:14px 16px;background:rgb(9 10 8/.86);border:1px solid var(--line2);display:none}
+.inv.on{display:block}
+.inv h3{font:600 15px var(--fd);margin-bottom:8px;color:var(--limei)}
+.inv ol{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.inv ol b{color:var(--bone);font-weight:500}
+.box{position:relative;margin:0 16px 16px;padding:26px 22px 18px;background:rgb(9 10 8/.92);border:1px solid var(--line2)}
+.plate{position:absolute;top:-15px;left:18px;padding:5px 12px;font:700 13px/1 var(--fd);color:var(--ink);background:var(--lime)}
+.plate.h{background:var(--amber)}
+.plate.n{background:var(--bone)}
+.say{font-size:clamp(16px,1.6vw,19px);line-height:1.5;min-height:3em}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.opt{min-height:44px;padding:8px 14px;border:1px solid var(--line2);background:var(--panel2);color:var(--bone);font:500 14px var(--fu);cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--lime)}
+.opt[aria-pressed=true]{border-color:var(--amber);background:var(--amberw)}
+.opt[aria-pressed=true]::before{content:"\2713  ";color:var(--amber)}
+.stamp{position:absolute;left:50%;top:38%;translate:-50% -50%;z-index:2;padding:10px 16px;border:3px solid var(--amber);color:var(--amber);font:700 20px/1.1 var(--fd);transform:rotate(-6deg);background:rgb(9 10 8/.8);display:none}
+.stamp.on{display:block}
+@media(max-width:700px){.vn{min-height:0}.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:16px 12px 0}.who svg{width:110px}.inv{position:relative;top:auto;right:auto;width:auto;margin:12px 16px 26px}.stamp{font-size:16px;top:30%}}
+/* games */
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pick{position:relative;display:grid;align-content:end;gap:4px;min-height:170px;padding:16px;border:1px solid var(--line2);color:var(--bone);text-align:left;cursor:pointer;overflow:hidden;font:inherit;background:var(--panel)}
+.pick svg{position:absolute;right:-8px;top:10px;width:96px;height:96px;opacity:.28}
+.pick b{font:700 clamp(17px,1.7vw,22px)/1.05 var(--fd)}
+.pick .hud{color:rgb(238 237 230/.65)}
+.pick[aria-selected=true]{border-color:var(--lime);box-shadow:inset 0 -3px var(--lime)}
+.pick[aria-selected=true] svg{opacity:.7}
+.p0{background:linear-gradient(160deg,#3a2414,#16140f 70%)}.p1{background:linear-gradient(160deg,#283020,#13150f 70%)}.p2{background:linear-gradient(160deg,#14283a,#0f1216 70%)}.p3{background:linear-gradient(160deg,#26261f,#121310 70%)}
+@media(max-width:760px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{min-height:120px}.pick svg{width:56px;height:56px;top:6px;right:4px;opacity:.2}}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;margin-bottom:18px;padding:14px 18px;border:1px solid var(--line2);background:linear-gradient(90deg,rgb(220 255 72/.07),transparent 70%)}
+.player .tag{padding:4px 10px;background:var(--lime);color:var(--ink);font:700 12px/1 var(--fd)}
+.player b{display:block;font:700 clamp(22px,2.6vw,30px)/1 var(--fd);font-variant-numeric:tabular-nums}
+.player p{color:var(--muted);font-size:15px;flex:1 1 220px}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px}
+.kind{padding:2px 8px;border:1px solid var(--limel);color:var(--limei);font:500 11.5px/1.6 var(--fm)}
+.cases{margin-top:10px;border-top:1px solid var(--line)}
+.case{border-bottom:1px solid var(--line)}
+.case summary{display:grid;grid-template-columns:4.2em 9.5em minmax(0,1fr) 2.4em 1em;gap:12px;align-items:center;padding:14px 4px;cursor:pointer;list-style:none}
+.case summary::-webkit-details-marker{display:none}
+.case summary::after{content:"+";color:var(--dim);font-family:var(--fm)}
+.case[open] summary::after{content:"\2212"}
+.case summary:hover{background:rgb(238 237 230/.03)}
+.case .id{font:500 13px var(--fm);color:var(--dim)}
+.case .t{font-weight:600}
+.pr{font:600 13px var(--fm);color:var(--dim)}.pr.p1{color:var(--lime)}
+.src{padding:0 4px 16px;margin:0;font-size:12px;opacity:.85}.src a{color:var(--lime);text-underline-offset:3px}
+.cbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:2px 4px 18px}
+.cbody div{padding:12px 14px;background:var(--panel);border-left:2px solid var(--line2);font-size:14.5px;color:var(--muted)}
+.cbody div.ok{border-color:var(--lime);color:var(--bone)}
+.cbody div.br{border-color:var(--amber)}
+.cbody .hud{display:block;margin-bottom:4px}
+@media(max-width:760px){.case summary{grid-template-columns:3.6em minmax(0,1fr) 2.2em 1em}.case summary .kind{display:none}.cbody{grid-template-columns:minmax(0,1fr)}}
+.note{margin-top:16px;color:var(--dim);font:500 12px/1.6 var(--fm)}
+/* mission report */
+.report{display:grid;gap:28px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.report{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(84px,12vw,168px)/.85 var(--fd);color:var(--lime);font-variant-numeric:tabular-nums}
+.big+p{margin-top:10px;color:var(--muted);font-size:17px}
+.bar{display:flex;height:34px;margin-top:10px;border:1px solid var(--line2)}
+.bar span{display:flex;align-items:center;padding-left:8px;font:600 12px var(--fm);color:var(--ink);white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--fm);color:var(--dim)}
+.legend i{width:10px;height:10px}
+.squad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0;align-items:center;margin-top:10px}
+.squad .lead,.squad .merge{padding:16px;border:1px solid var(--limel);background:var(--limew);font:600 15px/1.2 var(--fd);text-align:center}
+.squad .merge{border-color:var(--amber);background:var(--amberw)}
+.workers{display:grid;gap:8px;padding:0 26px;position:relative}
+.workers::before,.workers::after{content:"";position:absolute;top:18px;bottom:18px;width:1px;background:var(--line2)}
+.workers::before{left:12px}.workers::after{right:12px}
+.workers div{position:relative;padding:9px 12px;border:1px solid var(--line2);background:var(--panel2);font:500 13px var(--fm)}
+.workers div::before,.workers div::after{content:"";position:absolute;top:50%;width:14px;height:1px;background:var(--line2)}
+.workers div::before{left:-14px}.workers div::after{right:-14px}
+.workers b{float:right;color:var(--lime);font-weight:600}
+.found{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:28px}
+.found div{padding:14px 16px;background:var(--panel);border-top:2px solid var(--amber);font-size:15px}
+.found .hud{display:block;margin-bottom:6px}
+/* agents */
+.agents{display:grid;gap:14px}
+.agent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;padding:22px 24px;background:var(--panel);border:1px solid var(--line)}
+.agent h3{font-size:22px;margin-bottom:4px}
+.agent .stat{text-align:right}
+.agent .stat b{display:block;font:700 clamp(22px,2.6vw,32px)/1 var(--fd);color:var(--lime);white-space:nowrap}
+.agent .flowbox{grid-column:1/-1}
+.funnel{display:flex;align-items:center;gap:10px;margin-top:12px;font:500 13px var(--fm);color:var(--dim)}
+.funnel i{display:block;height:14px;background:var(--line2)}
+.funnel i.k{background:var(--lime)}
+@media(max-width:600px){.agent{grid-template-columns:minmax(0,1fr)}.agent .stat{text-align:left}}
+/* armory */
+.armory{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.item{position:relative;padding:18px 18px 16px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2)}
+.item::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--r,var(--line2))}
+.item.ep{--r:var(--lime)}.item.ra{--r:#7fb8ff}.item.bp{border-style:dashed;background:none;--r:transparent}
+.item .hud{display:flex;justify-content:space-between;margin-bottom:10px}
+.item h3{font-size:19px;margin-bottom:8px}
+.item code{display:block;font:600 14px var(--fm);color:var(--limei);margin-bottom:8px}
+.item p{color:var(--muted);font-size:14.5px}
+.item .gate{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:baseline;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{padding:2px 7px;border:1px solid var(--line2);font:500 11.5px var(--fm);color:var(--muted)}
+/* telemetry */
+.tele{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tele div{padding:20px 22px;background:var(--panel)}
+.tele b{display:block;font:700 clamp(30px,3.6vw,48px)/1 var(--fd);font-variant-numeric:tabular-nums}
+.tele b.k{color:var(--lime)}
+@media(max-width:760px){.tele{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mix{display:grid;gap:10px;margin:26px 0 0;padding:0;list-style:none;max-width:860px}
+.mix li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+.mix i{display:block;height:12px;background:repeating-linear-gradient(90deg,var(--line2) 0 6px,transparent 6px 8px)}
+.mix i b{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--lime) 0 6px,transparent 6px 8px)}
+.mix span:last-child{text-align:right;font:500 13px var(--fm);color:var(--bone)}
+@media(max-width:560px){.mix li{grid-template-columns:minmax(0,1fr) 5em}.mix i{grid-column:1/-1;order:3}}
+/* film strip */
+.film{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,760px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--g) 10px;scrollbar-width:thin}
+.film figure{margin:0;scroll-snap-align:center}
+.film img,.film video{display:block;width:100%;aspect-ratio:12/5;object-fit:cover;border:1px solid var(--line)}
+.film figcaption{margin-top:6px;font:500 12px var(--fm);color:var(--dim)}
+.filmnav{display:flex;gap:8px;margin-top:14px}
+.filmnav button{min-width:48px;min-height:44px;border:1px solid var(--line2);background:none;color:var(--bone);font:600 18px var(--fd);cursor:pointer}
+/* shipped */
+.ship{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.ach{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:16px;background:var(--panel);border:1px solid var(--line)}
+.ach .ic{grid-row:span 3;width:52px;height:52px;display:grid;place-items:center;font:700 22px var(--fd);background:var(--panel2);border:1px solid var(--line2)}
+.ach.live .ic{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+.ach.sold .ic{color:var(--ink);background:var(--amber);border-color:var(--amber)}
+.ach h3{font-size:18px}
+.ach p{font-size:14px;color:var(--muted)}
+.ach .hud a{color:var(--limei)}
+/* end screen */
+.end{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:clamp(90px,12vw,160px) 0}
+.end::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--ink),rgb(14 15 12/.7) 60%,var(--ink)),url(media/pegasus-1.webp) center/cover;opacity:.9}
+.end h2{font-size:clamp(40px,6vw,80px)}
+.end p{color:var(--muted);margin-top:12px;font-size:17px}
+.end .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin-top:28px;font:500 14px var(--fm);color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#top"><i aria-hidden="true">QA</i>Shahzod Abduhalimov</a>
+ <nav class="nav" aria-label="Chapters"><a href="#crew">Crew</a><a href="#gate">Gate</a><a href="#games">Your games</a><a href="#contract">Last contract</a><a href="#agents">Agents</a><a href="#armory">Armory</a><a href="#telemetry">Telemetry</a><a href="#render">3D</a><a href="#shipped">Shipped</a></nav>
+ <a class="btn" href="https://t.me/scazgod" style="min-height:38px;padding:0 14px;font-size:14px">Telegram</a>
+</div></header>
+
+<canvas id="pc" aria-hidden="true"></canvas>
+<main id="top">
+ <section class="hero" id="hero" aria-labelledby="h1">
+  <div class="wrap"><div class="in">
+   <p class="hud">schaz &middot; QA Engineer, AI-first &middot; Tashkent</p>
+   <h1 id="h1">AI-first QA.<em>A human signs off.</em></h1>
+   <p class="lede">Agents draft the cases and the bug reports. Nothing is filed until I have checked it myself.</p>
+   <div class="cta"><a class="btn" href="#gate">Play the gate</a><a class="btn ghost" href="#games">Cases for your games</a></div>
+   <div class="hudbar">
+    <div><b>8+ yrs</b><span>in QA</span></div>
+    <div><b>10+</b><span>QA engineers led</span></div>
+    <div><b class="k">56m&rarr;30s</b><span>support reply, my AI agent</span></div>
+    <div><b>157</b><span>bugs, last contract</span></div>
+   </div>
+  </div></div>
+  <p class="hud scroll" aria-hidden="true">Scroll &darr;</p>
+ </section>
+
+ <section class="ch" id="crew" aria-labelledby="crew-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">01</span><h2 id="crew-t">Meet the crew</h2><p>My QA HQ. Agents work the floors; every ticket waits at &ldquo;Needs you&rdquo; for a human.</p></div>
+   <div class="frame">
+    <div class="hq-host" id="hq-host" role="region" aria-label="QA HQ, playable demo"><p class="hq-wait" id="hq-wait">QA HQ</p></div>
+   </div>
+   <p class="cap"><span><b>Playable</b> &middot; the tower from my app VidMage, reskinned for QA. Runs in your browser</span><span>click: say hi &middot; hold: pet &middot; drag: pick up</span></p>
+  </div>
+ </section>
+
+ <section class="ch" id="gate" aria-labelledby="gate-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">02</span><h2 id="gate-t">The gate</h2><p>How every ticket moves. Then play it: the agent drafts, you decide.</p></div>
+   <ol class="flow big" aria-label="Pipeline">
+    <li class="in">Brief</li><li class="m">Orchestrate</li><li class="t">Skills + MCP</li><li class="m">Draft</li><li class="h"><i class="tri" aria-hidden="true"></i>Human verify</li><li class="o">File</li>
+   </ol>
+   <div class="keys"><span><i class="m"></i>agent</span><span><i></i>tool or code</span><span><i class="h"></i>human</span><span><i class="x"></i>off by default</span></div>
+
+   <div class="vn" id="vn" aria-label="Interactive scene: the human gate">
+    <div class="vn-bg" aria-hidden="true"></div>
+    <div class="stage">
+     <div class="who" id="wA">
+      <svg viewBox="0 0 120 140" aria-hidden="true"><path d="M20 140c4-30 20-46 40-46s36 16 40 46z" fill="#23251c" stroke="#dcff48" stroke-opacity=".5"/><rect x="28" y="18" width="64" height="70" rx="14" fill="#1d1f17" stroke="#dcff48" stroke-opacity=".6"/><rect x="34" y="40" width="52" height="16" rx="4" fill="#dcff48"/><rect x="40" y="45" width="10" height="6" fill="#0e0f0c"/><rect x="70" y="45" width="10" height="6" fill="#0e0f0c"/><path d="M60 18V6" stroke="#dcff48" stroke-width="3"/><circle cx="60" cy="5" r="4" fill="#dcff48"/></svg>
+      <span class="hud">DRAFT-01 &middot; agent</span>
+     </div>
+     <div class="who" id="wH">
+      <svg viewBox="0 0 120 140" aria-hidden="true"><path d="M20 140c4-30 20-46 40-46s36 16 40 46z" fill="#2a2418" stroke="#ffa23a" stroke-opacity=".6"/><circle cx="60" cy="52" r="30" fill="#2b2a22" stroke="#ffa23a" stroke-opacity=".7"/><path d="M30 46c4-22 56-26 60 0-10-8-20-10-30-6-10-4-22-2-30 6z" fill="#3b3527"/><circle cx="49" cy="56" r="3" fill="#eeede6"/><circle cx="71" cy="56" r="3" fill="#eeede6"/><path d="M50 68q10 6 20 0" stroke="#eeede6" stroke-width="2" fill="none"/></svg>
+      <span class="hud">YOU &middot; human gate</span>
+     </div>
+     <div class="inv" id="inv"><h3>Test cases drafted</h3><ol id="tc"></ol></div>
+    </div>
+    <div class="stamp" id="stamp">VERIFIED &middot; FILED</div>
+    <div class="box">
+     <span class="plate n" id="plate">SYSTEM</span>
+     <p class="say" id="say" aria-live="polite"></p>
+     <div class="opts" id="opts"></div>
+    </div>
+   </div>
+   <p class="note">A scripted scene that runs in your browser and calls no AI. Real runs use Claude Code with my skills and the tracker's MCP; the gate is the same.</p>
+  </div>
+ </section>
+
+ <section class="ch" id="games" aria-labelledby="games-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">03</span><h2 id="games-t">Cases for your games</h2><p>Built from your own patch notes and what players report on Steam and the App Store: a real state, what must hold, where I expect it to break.</p></div>
+   <div class="player">
+    <span class="tag">Player record</span>
+    <div><b>4,000+ h</b><span class="hud">World of Tanks, 2015&ndash;2017</span></div>
+    <div><b>$2,500+</b><span class="hud">spent in-game</span></div>
+    <p>I know tank PvP and its economy from the paying side too.</p>
+   </div>
+   <div class="picks" role="tablist" aria-label="Game" id="picks"></div>
+   <div class="kinds" aria-label="Case types"><span class="kind">Conservation</span><span class="kind">Identity</span><span class="kind">Concurrency</span><span class="kind">Time</span><span class="kind">Reconciliation</span></div>
+   <div role="tabpanel" id="gpanel" tabindex="0"></div>
+   <p class="note">No official wiki exists for these games, so every case links its source: App Store version notes and reviews, Steam discussions and reviews, a player guide. No build or studio data. &ldquo;Where it breaks&rdquo; is a hypothesis until a run on a real build proves it.</p>
+  </div>
+ </section>
+
+ <section class="ch" id="contract" aria-labelledby="con-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">04</span><h2 id="con-t">Last contract: mission report</h2><p>Functional QA of an all-in-one SaaS: website builder, invoicing and accounting. Two test accounts, December 2026.</p></div>
+   <div class="report">
+    <div>
+     <p class="big">157</p>
+     <p>functional bugs, each with steps, expected and actual</p>
+     <div class="bar" role="img" aria-label="23 High, 66 Medium, 68 Low"><span style="width:14.6%;background:var(--amber)">23</span><span style="width:42%;background:#cfcfbf">66 Medium</span><span style="width:43.4%;background:#5c5f50;color:var(--bone)">68 Low</span></div>
+     <div class="legend"><span><i style="background:var(--amber)"></i>High</span><span><i style="background:#cfcfbf"></i>Medium</span><span><i style="background:#5c5f50"></i>Low</span></div>
+    </div>
+    <div>
+     <p class="hud">Every High bug re-run from its written steps by a parallel agent squad</p>
+     <div class="squad" role="img" aria-label="A lead session split 23 High bugs across four parallel sessions and merged the results: 18 confirmed, 2 partly, 3 not reproduced">
+      <div class="lead">Lead<br>session</div>
+      <div class="workers"><div>numbering <b>5/5</b></div><div>edits + concurrency <b>3/4</b></div><div>payments <b>3/3</b></div><div>ledger + period close <b>2/4</b></div><div>lead, the rest <b>5/7</b></div></div>
+      <div class="merge">Human<br>merge</div>
+     </div>
+     <div class="bar" role="img" aria-label="18 confirmed, 2 partly, 3 not reproduced"><span style="width:78%;background:var(--lime)">18 confirmed</span><span style="width:9%;background:var(--amber)">2</span><span style="width:13%;background:#5c5f50;color:var(--bone)">3</span></div>
+     <div class="legend"><span><i style="background:var(--lime)"></i>confirmed</span><span><i style="background:var(--amber)"></i>partly</span><span><i style="background:#5c5f50"></i>not reproduced, closed honestly</span></div>
+    </div>
+   </div>
+   <div class="found">
+    <div><span class="hud">Numbering</span>A freed document number is issued again after a type change.</div>
+    <div><span class="hud">Concurrency</span>Two tabs save; the stale one silently wins.</div>
+    <div><span class="hud">Ledger</span>A payment linked to an invoice posts nothing and clears no balance.</div>
+    <div><span class="hud">Period close</span>A closed year stays editable; the closing entry goes stale.</div>
+   </div>
+   <p class="note">Client not named. Categories and counts only; no client data.</p>
+  </div>
+ </section>
+
+ <section class="ch" id="agents" aria-labelledby="ag-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">05</span><h2 id="ag-t">Agents in production</h2><p>The logic of the bots I built. Amber is where a person stands.</p></div>
+   <div class="agents" id="agl"></div>
+  </div>
+ </section>
+
+ <section class="ch" id="armory" aria-labelledby="ar-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">06</span><h2 id="ar-t">Armory</h2><p>MCP servers and skills I built. Dashed cards are blueprints I'd build for your team.</p></div>
+   <div class="armory" id="arm"></div>
+  </div>
+ </section>
+
+ <section class="ch" id="telemetry" aria-labelledby="te-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">07</span><h2 id="te-t">Telemetry</h2><p>&ldquo;AI-first&rdquo;, counted from my own Claude Code logs.</p></div>
+   <div class="tele">
+    <div><b>78</b><span class="hud">active days since 20 May</span></div>
+    <div><b>83</b><span class="hud">sessions &middot; 2,363 prompts</span></div>
+    <div><b class="k">18,726</b><span class="hud">tool calls &middot; ~240 a day</span></div>
+    <div><b>22</b><span class="hud">MCP servers &middot; 17 skills</span></div>
+   </div>
+   <ul class="mix" id="mix" aria-label="Tool calls by kind"></ul>
+   <p class="note">One of my two machines, 20 May to 3 Dec 2026, counts only, so a floor.</p>
+  </div>
+ </section>
+
+ <section class="ch" id="render" aria-labelledby="re-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">08</span><h2 id="re-t">Beyond QA: Blender over MCP</h2><p>Pegasus, from my film pipeline. Same harness, same rule: the frame is the referee.</p></div>
+   <ol class="flow" aria-label="Render flow"><li class="in">Shot list</li><li class="m">Scene over MCP</li><li class="t">Test frame</li><li class="h"><i class="tri" aria-hidden="true"></i>Frame check</li><li class="t">Full render</li><li class="o">Cut + voice</li></ol>
+  </div>
+  <div class="film" id="film" style="margin-top:28px" tabindex="0" aria-label="Pegasus renders">
+   <figure><img src="media/pegasus-1.webp" alt="The Pegasus above clouds at dusk" width="1280" height="534" loading="lazy"><figcaption>01 &middot; flight</figcaption></figure>
+   <figure><img src="media/pegasus-2.webp" alt="The ship as a wireframe hologram in a hangar" width="1280" height="534" loading="lazy"><figcaption>02 &middot; hologram pass</figcaption></figure>
+   <figure><img src="media/pegasus-3.webp" alt="The ship on a wet landing pad" width="1280" height="534" loading="lazy"><figcaption>03 &middot; hangar</figcaption></figure>
+   <figure><img src="media/pegasus-4.webp" alt="Close side view of the hull" width="1280" height="534" loading="lazy"><figcaption>04 &middot; hull detail</figcaption></figure>
+   <figure><img src="media/pegasus-5.webp" alt="The ship firing through smoke and explosions" width="1280" height="534" loading="lazy"><figcaption>05 &middot; battle</figcaption></figure>
+   <figure><img src="media/pegasus-6.webp" alt="The ship crashed in a flooded burning city" width="1280" height="534" loading="lazy"><figcaption>06 &middot; aftermath</figcaption></figure>
+  </div>
+  <div class="wrap"><div class="filmnav"><button type="button" id="fp" aria-label="Previous render">&larr;</button><button type="button" id="fn" aria-label="Next render">&rarr;</button><span class="note" style="margin:auto 0 auto 8px">From the 64 s trailer &ldquo;Lore Armory: Inside the Pegasus&rdquo;, 21:9, with voice</span></div></div>
+ </section>
+
+ <section class="ch" id="shipped" aria-labelledby="sh-t">
+  <div class="wrap">
+   <div class="chh"><span class="num" aria-hidden="true">09</span><h2 id="sh-t">Shipped</h2><p>My products and the ones I built with others.</p></div>
+   <div class="ship" id="ship"></div>
+  </div>
+ </section>
+
+ <section class="end" id="contact" aria-labelledby="end-t">
+  <div class="wrap">
+   <h2 id="end-t">Ready for your build</h2>
+   <p>English C2 &middot; Russian C2 &middot; Uzbek native &middot; remote, hybrid or on-site</p>
+   <div class="cta"><a class="btn" href="https://t.me/scazgod">Telegram @scazgod</a><a class="btn ghost" href="https://www.linkedin.com/in/shakhzodk">LinkedIn</a></div>
+   <div class="links"><span>deuslupos@protonmail.com</span><span>linkedin.com/in/shakhzodk</span><span>t.me/scazgod</span></div>
+  </div>
+ </section>
+</main>
+
+<script type="module">
+// QA HQ: the VidMage Oni HQ module (demo mode, shadow root), reskinned for QA. Lazy start, a Pause button next to Calm,
+// calm mode under reduced motion, holds still while the page scrolls. Nothing is saved.
+const host = document.getElementById('hq-host')
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+let hq = null, paused = false, onScreen = false, started = false, scrolling = false, firstDrawn = false
+const held = () => paused || !onScreen || scrolling
+const sync = () => { if (hq) hq.setPaused(firstDrawn && held()) }
+let scrollT = 0
+addEventListener('scroll', () => {
+  if (!scrolling) { scrolling = true; sync() }
+  clearTimeout(scrollT)
+  scrollT = setTimeout(() => { scrolling = false; sync() }, 200)
+}, { passive: true })
+async function start() {
+  if (started) return
+  started = true
+  try {
+    const [{ startHQ }, { HQ_MARKUP }, { HQ_CSS }] = await Promise.all([import('./hq/engine.js'), import('./hq/markup.js'), import('./hq/hq-css.js')])
+    const root = host.attachShadow({ mode: 'open' })
+    root.innerHTML = `<style>${HQ_CSS}</style>${HQ_MARKUP}`
+    hq = startHQ(root, { live: false, dev: false, calm: reduce, initial: null, save: null, hearts: false, maxDpr: 1 })
+    const calm = root.getElementById('calm')
+    if (calm && calm.parentElement) {
+      const btn = document.createElement('button')
+      btn.type = 'button'; btn.id = 'hqPause'; btn.title = 'Stop the animation'
+      const set = (on) => { paused = on; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'PLAY' : 'PAUSE'; sync() }
+      btn.addEventListener('click', () => set(!paused))
+      calm.parentElement.insertBefore(btn, calm)
+      set(false)
+    }
+    const ticker = root.getElementById('ticker')
+    if (ticker) ticker.setAttribute('aria-live', 'off')
+    host.classList.add('on')
+    sync()
+    let frames = 0
+    const warm = () => { if (++frames < 12) requestAnimationFrame(warm); else { firstDrawn = true; sync() } }
+    requestAnimationFrame(warm)
+  } catch (e) {
+    console.error('QA HQ did not start', e)
+    document.getElementById('hq-wait').textContent = 'QA HQ could not start in this browser.'
+  }
+}
+const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300))
+const hqObserver = new IntersectionObserver((entries) => {
+  onScreen = entries.some((e) => e.isIntersecting)
+  if (onScreen && !started) idle(start)
+  sync()
+}, { rootMargin: '200px' })
+hqObserver.observe(host)
+</script>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* flow builder: [type, label] */
+const flow = (steps, cls='') => `<ol class="flow ${cls}">${steps.map(([k,t]) => `<li class="${k}">${k==='h'?'<i class="tri" aria-hidden="true"></i>':''}${esc(t)}</li>`).join('')}</ol>`;
+
+const AS_FL='https://apps.apple.com/us/app/-/id6468987767', ST_FL='https://steamcommunity.com/app/2564660/discussions/', SR_FL='https://steamcommunity.com/app/2564660/reviews/';
+const AS_TF='https://apps.apple.com/app/id1211576995', ST_TF='https://steamcommunity.com/app/604500/discussions', BLOG_TF='https://tankforce-westernfrontclan.blogspot.com/p/help-with-tank-force.html';
+const AS_FW='https://apps.apple.com/us/app/force-of-warships-battle-ship/id1609068907', ST_FW='https://steamcommunity.com/app/1991860/discussions', SR_FW='https://steamcommunity.com/app/1991860/reviews/?browsefilter=toprated';
+/* [id, kind, title, setup and steps, must hold, where I expect it to break, priority, based on, url] */
+const GAMES = [
+ {n:'Frontline 1942', c:[
+  ['FL-01','Identity','Upgrade with a chance of failure','Test account, one weapon at a fixed level. Run 200 chance upgrades; on some attempts kill the app between the tap and the result. Then buy the guaranteed option.','Observed success rate sits inside the published odds. Exactly one charge per attempt. The roll is decided and booked by the server, so killing the app neither rerolls nor eats the currency.','The roll is shown by the client before the server books it: kill the app on a fail, relaunch, and the attempt never happened. A free reroll.','P1','Update 6.37.1: upgrades with a chance of failure or a guaranteed option',AS_FL],
+  ['FL-02','Conservation','Air strike that never lands','Call an artillery or aircraft strike, then die before impact; repeat at the map edge and on a target that leaves the zone.','The strike is charged only if it is launched; damage is booked by the server once; the strike counter drops by one, not zero or two.','The consumable is spent on the call, but the strike is tied to a living caller and is dropped on death: paid for, never fired.','P1','Steam thread: artillery and aircraft bombardment not working',ST_FL],
+  ['FL-03','Reconciliation','Tournament points stay at +0','Play tournament matches on a clean account and on one with a pending cheat report. Compare the match result, the tournament table and the global table.','Points shown after the match = tournament table = global table. If a restriction blocks points, support can see it with a reason and a date.','An anti-cheat flag silently zeroes points with no record, so support cannot answer "+0 points" tickets.','P1','Steam thread: "Shadowbanned from Tournaments / Getting +0 Points"',ST_FL],
+  ['FL-04','Identity','The chosen soldier deploys','Pick a soldier and faction, join; die, reconnect mid-match, and play the same account on PC and phone.','The chosen soldier spawns every life, after a reconnect and on every platform; never a random or default one.','The selection lives in the client session: a reconnect or a second device falls back to the old random pick.','P2','Update notes 6.25 to 6.27.1: chosen soldier deploys, random faction disabled',AS_FL],
+  ['FL-05','Time','Gold bought while the server is unreachable','Buy the 940 gold pack, then block the game server (store still reachable) until the session times out; reconnect an hour later.','The purchase shows as pending, then exactly one 940 gold grant on the next connection. The store receipt is consumed only after the grant.','The grant is tried once in-session: it fails, the receipt stays open, and the next launch grants it twice, or never.','P1','Steam thread "unable to connect to the server" (28 replies); App Store gold packs',ST_FL],
+  ['FL-06','Concurrency','Last clan consumable, two officers','Clan has one consumable left. Two officers activate it in the same second; a member leaves the clan while it is active.','One activation, the count never goes below zero, and the effect follows the member-leave rule.','Check and spend are not atomic: two activations from one item, count at -1.','P2','Update 6.33.1: clan consumables',AS_FL],
+  ['FL-07','Reconciliation','Hit marker colour vs real damage','200 ms latency and 5% loss; fire at moving targets and compare the colour-coded hit markers with the server damage log.','Every marker colour (hit, critical, kill) matches what the server booked.','The marker is predicted from the local hit and the server rejects it: a hit marker with no damage, the "shot him five times" complaint.','P1','Update 6.37.1: colour-coded hit markers and new hit reactions',AS_FL],
+  ['FL-08','Time','Battle Pass season ends','Hold unclaimed rewards and buy the premium pass in the last hour of a season; finish a match after the rollover.','Earned rewards follow the published rule; the pass is not sold without a warning when it can no longer be completed; the late match counts for one season.','Progress from the running match lands in the new season and the old rewards disappear unclaimed.','P2','Update 6.36.0: Halloween Battle Pass season',AS_FL]]},
+ {n:'Tank Force', c:[
+  ['TF-01','Identity','Thirteenth tank, research order','Garage full at 12 tanks; buy or research a tank; also try a tank whose left neighbour in the line is not explored yet.','Both are refused before any Silver or Experience is taken; a tank never appears out of research order.','The slot limit is checked after the charge: Silver gone, no tank.','P1','Player guide: 12 tank slots, explore the tank to the left first',BLOG_TF],
+  ['TF-02','Reconciliation','Rewards while points are still being assigned','Finish a battle and close the app or quit to the garage while post-battle points are being assigned.','Silver, Experience and repair costs are booked once, server-side; the wallet after relaunch equals the result screen.','The assignment is driven by the client: closing the app loses the rewards or books them twice.','P1','Steam thread: post-battle point assignment takes minutes',ST_TF],
+  ['TF-03','Conservation','Tier 8 with an empty wallet','Tier 8 tank, Silver close to zero; play a battle where repairs cost more than the reward.','Repair and ammo never push Silver below zero without a clear rule; the post-battle breakdown equals the wallet change.','The repair cost is taken after the reward and the balance goes negative, or the tank stays broken with no message.','P2','Player guide: tier 8 and above cost more to maintain than they earn',BLOG_TF],
+  ['TF-04','Reconciliation','KV-85 critical zones after the hotfix','Same shots on the KV-85 critical zones from PC and from a phone, on the fixed build and on a client that has not updated yet.','Hits use the current zone map on every platform; a client with the old map cannot play in the same battle.','The zone map ships inside the client, so an un-updated phone still uses the old one.','P1','Hotfix 7.2.3: KV-85 critical hit zones',AS_TF],
+  ['TF-05','Identity','Landmine paid in Gold','Lay a mine, then leave the battle; let an ally and an enemy drive over it on the same tick.','Gold is charged once and only if the mine is laid; its damage is applied once and credited to its owner, even after the owner leaves.','The mine dies with the owner\'s session, or triggers twice on one tick.','P2','Steam thread: landmines cost Gold, about 30k damage',ST_TF],
+  ['TF-06','Identity','Group of level 32 and level 1','Make a group (7.1) of a level 32 player and a new player in a level 1 tank, then queue.','Matchmaking follows the published level spread for groups; a premium or top-level tank never meets a level 1 tank.','The group is matched on the top member\'s level, so the newcomer lands among heavies: the complaint players post.','P1','Update 7.1: battles with friends; Steam threads on level 32 vs weak tanks',ST_TF],
+  ['TF-07','Time','Update interrupted on Mac','Start a Steam update on Mac, kill it at 50%, relaunch; repeat on Windows.','The client resumes or rolls back, and a mismatched build is refused with a clear message.','A half-written build passes the version check and loops: "Mac version stuck in update loop".','P2','Steam thread: Mac version stuck in update loop',ST_TF],
+  ['TF-08','Concurrency','Promo code on two devices','Redeem one single-use code under Settings, Personal Account, on two accounts within a second.','Redeemed once ever; the second account gets a clear "already used".','Check and redeem are not atomic: both accounts get the reward.','P2','Player guide: promo-code activation under Personal Account',BLOG_TF]]},
+ {n:'Force of Warships', c:[
+  ['FW-01','Conservation','Buying past the Battle Pass cap','Two levels below the cap, with a match still running that will add XP; buy levels with a double tap and on a second device.','You can never pay for progress past the last level, even counting the XP from the match in progress.','The cap is checked against stored XP only, so the running match pushes the paid levels past the end.','P1','Update 7.03.1: protection against buying excess Battle Pass progress',AS_FW],
+  ['FW-02','Identity','Ad-free purchase still shows ads','Buy ad-free; play battles; open the Navy Reserve; reinstall and restore; log in on PC with the same account.','No ad in any placement, after restore and on every platform.','The entitlement is checked per screen and the Navy Reserve screen does not check it.','P1','App Store review: ad-free still shows ads in Navy Reserve',AS_FW],
+  ['FW-03','Identity','New phone, same captain','Play on phone A, move to phone B and sign in with Apple ID, then log in on PC.','One account and one progress everywhere; recovery works without support; no empty account is created silently.','Sign-in on a new device creates a fresh guest account first and the real one becomes unreachable.','P1','App Store: one account across mobile and PC; review on a lost account after a phone change',AS_FW],
+  ['FW-04','Reconciliation','Firing past an island','A missile across the edge of an island; a target half behind it; a ship at the edge of radar range.','The server line of sight matches what both players see: no shots through islands, no invisible ships.','Each client decides line of sight on its own mesh, so the attacker hits through rock the target can see.','P1','Update 7.03.1: missiles disappearing, invisible ships, shooting through islands',AS_FW],
+  ['FW-05','Identity','Tier I in a tier VII battle','Fleet (7.02.0) with tier I and tier VII ships; queue, die, pick the next ship.','Matchmaking uses the published rule for a mixed fleet; a respawn never puts a tier I ship into a tier VII battle unless the rule says so.','The match is made on one ship and the respawn list is not filtered by tier.','P1','Steam thread: "Lvl I constantly being dropped in Lvl V, VI, VII"; update 7.02.0 fleet management',ST_FW],
+  ['FW-06','Conservation','Out of Silver mid-battle','Fire paid ammo until Silver reaches zero during a battle.','Firing stops or switches to standard ammo with a notice; no hidden debt.','Ammo is charged after the battle, so the player ends "in debt", as a review says.','P2','App Store review: ammo costs leave you in debt',AS_FW],
+  ['FW-07','Time','Leave while choosing a ship','After a death, leave during the ship-choice countdown; compare with a crash and a lost connection.','Leaving follows the published rule; a crash or a disconnect within the grace window is not booked as a defeat.','Every exit is booked as a defeat, including a crash.','P2','App Store reviews: long ship-choice wait; quitting counts as a defeat',AS_FW],
+  ['FW-08','Identity','Chat moderation by role','A normal player tries every moderation action from the client; a moderator bans and unbans.','The server checks the role for every action, and every ban is logged with who did it.','The role is trusted from the client: a player gives themselves moderator rights, as a review reports.','P1','Steam review on moderator rights; update 7.03.1 restored the moderator ban button',SR_FW]]},
+ {n:'Across all five stores', c:[
+  ['X-01','Time','30-day VIP and Premium Package','Buy 30-day VIP (Tank Force) or the Premium Package (Force of Warships) on iPhone; play on PC; buy again on day 29.','Expires exactly 30 days later in server time on every platform; a second purchase extends, never resets.','The expiry is stored in device local time, or the second purchase restarts the 30 days and eats a day.','P1','App Store: VIP 30 days; Premium Package 30 days',AS_TF],
+  ['X-02','Reconciliation','Loot box odds','Open many paid containers on a test account; compare drops with the odds shown in each store and region.','Odds are shown where a store or country requires it, and observed drops match them.','Odds are shown in one client and not in another, or the shown odds are out of date after an event.','P2','App Store: Tank Force "contains loot boxes"',AS_TF],
+  ['X-03','Conservation','Refund after the gold is spent','Buy 940 gold, spend most of it, then get a refund through the store.','The store\'s refund notice is processed even if the game is never opened again; balance and history show the reversal.','Refunds are checked only at login, so a player who never returns keeps everything.','P1','App Store: gold packs in all three games',AS_FL],
+  ['X-04','Identity','Grant succeeds, acknowledgement fails','Cut the network right after the server grants a Google Play purchase, before it is acknowledged.','Acknowledgement is retried until it succeeds; Google Play refunds purchases not acknowledged within 3 days.','No retry: the store refunds the money while the gold stays.','P1','Google Play Billing rule: acknowledge within 3 days',''],
+  ['X-05','Time','One build behind on one store','Patch Steam; keep the App Store build in review; queue players from both into one battle.','Matchmaking separates the versions, or asks for an update with a clear message.','Two damage tables in one battle, or a generic connection error.','P1','Steam threads: updates not fully installing; error 600',ST_TF],
+  ['X-06','Reconciliation','Thirteen languages, two voice tracks','Switch the UI to every listed language with audio in English or Russian; check the longest labels at the smallest resolution.','Every screen is translated, nothing overflows, and voice settings follow the language rule.','Labels added in an update (such as the 6.37.1 hit reactions) ship in English only.','P3','Steam: 13 UI languages, audio in English and Russian only',ST_TF]]}
+];
+
+const picks = $('picks'), gp = $('gpanel');
+const ICONS = [
+ '<svg viewBox="0 0 100 100" fill="none" stroke="#ffb86b" stroke-width="4"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="4" fill="#ffb86b"/><path d="M50 8v22M50 70v22M8 50h22M70 50h22"/></svg>',
+ '<svg viewBox="0 0 100 100" fill="#cfe08a"><rect x="14" y="52" width="72" height="20" rx="10"/><rect x="28" y="36" width="40" height="18" rx="4"/><rect x="62" y="41" width="34" height="6"/><circle cx="26" cy="62" r="5" fill="#13150f"/><circle cx="42" cy="62" r="5" fill="#13150f"/><circle cx="58" cy="62" r="5" fill="#13150f"/><circle cx="74" cy="62" r="5" fill="#13150f"/></svg>',
+ '<svg viewBox="0 0 100 100" fill="#8fc8ff"><path d="M8 58h84l-12 16H22z"/><rect x="36" y="40" width="26" height="18"/><rect x="44" y="26" width="8" height="14"/><rect x="62" y="48" width="22" height="4"/><path d="M4 84q12-6 23 0t23 0 23 0 23 0" stroke="#8fc8ff" stroke-width="3" fill="none"/></svg>',
+ '<svg viewBox="0 0 100 100" fill="none" stroke="#eeede6" stroke-width="4"><rect x="18" y="30" width="64" height="48" rx="4"/><path d="M36 30v-8a14 14 0 0 1 28 0v8"/><path d="M38 54h24"/></svg>'];
+const SUB = ['WWII PvP shooter','Cross-play tank PvP','Modern naval PvP','Five stores, five payment flows'];
+picks.innerHTML = GAMES.map((g,i) => `<button type="button" role="tab" class="pick p${i}" id="gt${i}" aria-controls="gpanel" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${ICONS[i]}<span class="hud">${esc(SUB[i])} &middot; ${g.c.length} cases</span><b>${esc(g.n)}</b></button>`).join('');
+const show = i => {
+ [...picks.children].forEach((b,j) => { b.setAttribute('aria-selected', String(j===i)); b.tabIndex = j===i ? 0 : -1; });
+ gp.setAttribute('aria-labelledby','gt'+i);
+ gp.innerHTML = `<div class="cases">${GAMES[i].c.map((c,k) => `<details class="case"${k===0?' open':''}><summary><span class="id">${c[0]}</span><span class="kind">${esc(c[1])}</span><span class="t">${esc(c[2])}</span><span class="pr ${c[6].toLowerCase()}">${c[6]}</span></summary><div class="cbody"><div><span class="hud">Setup and steps</span>${esc(c[3])}</div><div class="ok"><span class="hud">Must hold</span>${esc(c[4])}</div><div class="br"><span class="hud">Where I expect it to break</span>${esc(c[5])}</div>${c[7] ? `<p class="src hud">Based on: ${c[8] ? `<a href="${esc(c[8])}" target="_blank" rel="noopener">${esc(c[7])}</a>` : esc(c[7])}</p>` : ''}</div></details>`).join('')}</div>`;
+};
+picks.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(+b.id.slice(2)); });
+picks.addEventListener('keydown', e => {
+ const i = [...picks.children].findIndex(b => b.getAttribute('aria-selected') === 'true');
+ const n = e.key === 'ArrowRight' ? (i+1) % GAMES.length : e.key === 'ArrowLeft' ? (i-1+GAMES.length) % GAMES.length : -1;
+ if (n < 0) return; e.preventDefault(); show(n); picks.children[n].focus();
+});
+show(0);
+
+/* agents */
+const AG = [
+ {t:'Support agent',w:'Retail bank, credit scoring',s:'56 min → 30 s',sl:'first reply to an operator',
+  f:[['in','Operator ticket'],['m','Agent'],['t','Read-only MCP · 11 tools'],['t','Knowledge base'],['o','Draft answer'],['h','Operator decides']],
+  b:['Needs a fix',[['h','Admin-only button'],['h','Confirm'],['c','Audit log']]], fun:true},
+ {t:'Release-check agent',w:'Bank, release QA',s:'PASS · WARN · FAIL',sl:'with the full tool trace',
+  f:[['in','Release note + spec'],['m','Plans checks'],['t','Read-only checks'],['o','HTML report + trace'],['h','QA reads the trace']],
+  b:['Can\'t check read-only',[['x','No fake PASS'],['o','“Needs a live run”']]]},
+ {t:'Incident bot',w:'Bank, incidents',s:'97 tests',sl:'green, strict typing',
+  f:[['in','Telegram message'],['c','Parser, code'],['o','Incident draft'],['h','Human check'],['o','Jira']],
+  b:['Model',[['x','LLM agent: flag off by default']]]},
+ {t:'Visual audit',w:'My desktop app',s:'10 UI bugs',sl:'from 300+ screenshots',
+  f:[['in','Before / after builds'],['m','Agents capture'],['c','Diff · CPU throttled · no GPU'],['h','Review'],['o','Fixed in one round']]}
+];
+$('agl').innerHTML = AG.map(a => `<article class="agent"><div><span class="hud">${esc(a.w)}</span><h3>${esc(a.t)}</h3></div><div class="stat"><b>${esc(a.s)}</b><span class="hud">${esc(a.sl)}</span></div><div class="flowbox">${flow(a.f)}${a.b ? `<div class="branch"><span class="hud">${esc(a.b[0])} &rarr;</span>${flow(a.b[1])}</div>` : ''}${a.fun ? `<div class="funnel" role="img" aria-label="49 past corrections became candidate rules, a human reviewed them, 15 went live"><span>49 corrections</span><i style="width:min(49%,240px)"></i><span>human review</span><i class="k" style="width:min(15%,74px)"></i><span>15 rules live</span></div>` : ''}</div></article>`).join('');
+
+/* armory */
+const ARM = [
+ {c:'ep',k:'MCP server',r:'built',h:'Scoring MCP',x:'Java 21 · Spring Boot',p:'11 read-only tools: safe access to production data for tests, agents and analysts.',tg:['bearer auth','admin page','unit + integration tests']},
+ {c:'ep',k:'MCP server',r:'built',h:'Video pipeline MCP',x:'local',p:'Content plan, analytics and render status for every session.',tg:['read-first','used daily']},
+ {c:'ra',k:'Skills',r:'dozens',h:'Skills with audit scripts',x:'Claude Code',p:'Each draft must pass a bundled script before it moves on: a triage gate before any report, evidence hygiene before any screenshot leaves the machine.',tg:['hard-fail','measured spec']},
+ {c:'ra',k:'Prompts',r:'in use',h:'Hiring master prompts',x:'QA screening',p:'Candidate screening and interview questions, used in real hiring.',tg:['reusable']},
+ {c:'bp',k:'Blueprint',r:'for your team',h:'gen_testcases(feature)',x:'',p:'Cases by technique: boundaries, negatives, interrupts, concurrency.',g:'QA prunes before the suite'},
+ {c:'bp',k:'Blueprint',r:'for your team',h:'draft_bugreport(notes)',x:'',p:'Title, severity guess, steps, expected and actual, evidence slots.',g:'Repro re-run before filing'},
+ {c:'bp',k:'Blueprint',r:'for your team',h:'regression_scope(diff)',x:'',p:'Touched systems mapped to suites and risky areas.',g:'Lead confirms scope'},
+ {c:'bp',k:'Blueprint',r:'for your team',h:'triage_crash(logcat)',x:'',p:'Stacks grouped by signature, likely owner, matching tickets.',g:'Owner confirmed before assigning'}
+];
+$('arm').innerHTML = ARM.map(a => `<article class="item ${a.c}"><div class="hud"><span>${esc(a.k)}</span><span>${esc(a.r)}</span></div>${a.c==='bp' ? `<code>${esc(a.h)}</code>` : `<h3>${esc(a.h)}</h3>`}<p>${esc(a.p)}</p>${a.tg ? `<div class="tags">${a.x?`<span>${esc(a.x)}</span>`:''}${a.tg.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}${a.g ? `<div class="gate"><i class="tri" aria-hidden="true"></i>${esc(a.g)}</div>` : ''}</article>`).join('');
+
+/* telemetry */
+const TOTAL = 18726;
+const MIX = [['MCP tools',7853],['Built-in: files, shell, search',7394],['Other tools',2185],['Sessions and app',1019],['Subagents',243],['Skills',32]];
+$('mix').innerHTML = MIX.map(([k,v]) => `<li><span>${esc(k)}</span><i><b style="width:${Math.max(.8, v/TOTAL*100).toFixed(1)}%"></b></i><span>${v.toLocaleString('en-US')}</span></li>`).join('');
+
+/* film strip */
+const film = $('film');
+const step = d => { const f = film.querySelector('figure'); film.scrollBy({left: d*(f.getBoundingClientRect().width+10), behavior: reduce ? 'auto' : 'smooth'}); };
+$('fp').addEventListener('click', () => step(-1)); $('fn').addEventListener('click', () => step(1));
+film.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
+
+/* shipped */
+const P = [
+ {n:'HereBeat',r:'Founder',w:'Home and address risk checks, iPhone app.',s:'Live on the App Store',c:'live',u:'https://herebeat.app',l:'herebeat.app'},
+ {n:'VidMage',r:'Founder',w:'Desktop video studio run by an agent crew. The tower above is its home screen.',s:'Live, paying subscribers',c:'live',u:'https://vidmage.app',l:'vidmage.app'},
+ {n:'RaceGen 2.0',r:'Developer and QA',w:'Script to finished YouTube video; release gate boots the packaged app, ~1,500 UI tests.',s:'1.x live, 2.0 beta',c:'live',u:'https://racegen.org',l:'racegen.org'},
+ {n:'Bangr',r:'Founder',w:'AI short-video generator; payment webhooks fail closed.',s:'Web app',c:'',u:'https://bangr.pro',l:'bangr.pro'},
+ {n:'NeuroReel',r:'Founder',w:'Local video factory; done means a real run through the real queue.',s:'Internal',c:'',u:'',l:''},
+ {n:'Raid Dashboard',r:'Founder',w:'Creator analytics; the model suggests tags, a person accepts.',s:'Internal',c:'',u:'',l:''},
+ {n:'TurTopar',r:'Co-founder, Senior QA',w:'Travel agency platform; Playwright and REST Assured.',s:'Sold',c:'sold',u:'https://turtopar.uz',l:'turtopar.uz'},
+ {n:'BeRocker AI',r:'Co-founder, automation QA',w:'Omnichannel CRM with payments; API and UI automation in CI.',s:'Live',c:'live',u:'https://berocker.com',l:'berocker.com'}
+];
+$('ship').innerHTML = P.map(x => `<article class="ach ${x.c}"><span class="ic" aria-hidden="true">${esc(x.n[0])}</span><h3>${esc(x.n)}</h3><p>${esc(x.w)}</p><span class="hud">${esc(x.r)} &middot; ${esc(x.s)}${x.u ? ` &middot; <a href="${esc(x.u)}">${esc(x.l)}</a>` : ''}</span></article>`).join('');
+
+/* visual novel: the gate */
+const SETS = {
+ iap:{t:['Happy path: one charge, one grant','Interrupted payment: grant exactly once on reconnect','Double tap: one charge','Tampered price: server rejects','Refund: currency revoked or flagged','Balance cap: blocked with a message'],
+  ti:'Currency granted twice when confirmation arrives after reconnect',sev:'High'},
+ xp:{t:['Mixed squad: PC, Android, iPhone in one match','Version skew: separated or asked to update','Leader leaves: no one kicked','Invites across platforms','Chat filters equal on all','No hidden advantage from input or settings'],
+  ti:'Steam player cannot join an Android squad after the PC hotfix',sev:'High'},
+ net:{t:['Grace window: same team and loadout','Window expired: slot freed, no ghost','Reconnect during kill-cam','20% loss, 300 ms: hits consistent','Rewards counted once','Five reconnects: memory flat'],
+  ti:'Player respawns with the default loadout after reconnecting mid-round',sev:'Medium'},
+ l10n:{t:['Longest strings fit at 1280×720','Pseudo-locale: no hard-coded English','Locale number formats','Glyph coverage: umlauts, Cyrillic','+40% text keeps the layout','Language switch updates open screens'],
+  ti:'Hangar upgrade button clipped in German at 1280×720',sev:'Low'}
+};
+const PRE = [['Frontline 1942: buy an attachment as the connection drops','iap'],['Tank Force: cross-play squad after a hotfix','xp'],['Force of Warships: reconnect mid-battle','net'],['German localisation of the hangar','l10n']];
+const CHECK = ['Re-ran it on a real build','Evidence matches the steps','Severity is player impact, not the model\'s guess','No duplicate in the tracker','Nothing private in logs or screenshots'];
+const say = $('say'), opts = $('opts'), plate = $('plate'), wA = $('wA'), wH = $('wH'), inv = $('inv'), stamp = $('stamp');
+let typing = 0;
+const line = (who, text, buttons) => {
+ plate.textContent = who === 'a' ? 'DRAFT-01' : who === 'h' ? 'YOU' : 'SYSTEM';
+ plate.className = 'plate ' + (who === 'a' ? '' : who === 'h' ? 'h' : 'n');
+ wA.classList.toggle('on', who === 'a'); wH.classList.toggle('on', who === 'h');
+ clearInterval(typing); opts.innerHTML = '';
+ const done = () => { say.textContent = text; opts.innerHTML = buttons.map((b,i) => `<button type="button" class="opt" data-i="${i}">${esc(b[0])}</button>`).join(''); opts._b = buttons; };
+ if (reduce) return done();
+ let n = 0; say.textContent = '';
+ typing = setInterval(() => { n += 2; say.textContent = text.slice(0, n); if (n >= text.length) { clearInterval(typing); done(); } }, 16);
+};
+opts.addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && opts._b) opts._b[+b.dataset.i][1](b); });
+let S = null;
+const begin = () => { S = null; inv.classList.remove('on'); stamp.classList.remove('on'); line('n', 'A new build lands. What do we test first?', PRE.map(([t,k]) => [t, () => drafted(k, t)])); };
+const drafted = (k, t) => {
+ S = SETS[k];
+ $('tc').innerHTML = S.t.map(x => `<li><b>${esc(x.split(':')[0])}</b>${x.includes(':') ? ':' + esc(x.split(':').slice(1).join(':')) : ''}</li>`).join('');
+ inv.classList.add('on');
+ line('a', `Drafted six cases for “${t}”. One run failed. Bug draft: “${S.ti}”, severity ${S.sev}. File it?`, [['File it now', () => line('n', 'The gate is locked. Nothing reaches the tracker unverified.', [['Verify first', verify]])], ['Verify first', verify]]);
+};
+const ticks = new Set();
+const render = () => {
+ clearInterval(typing);
+ plate.textContent = 'YOU'; plate.className = 'plate h';
+ wA.classList.remove('on'); wH.classList.add('on');
+ const all = ticks.size === CHECK.length;
+ say.textContent = all ? 'All five checked. The gate opens.' : `Before anything is filed, I check five things. ${ticks.size} of 5 done.`;
+ const bs = CHECK.map((c,i) => [c, () => { ticks.has(i) ? ticks.delete(i) : ticks.add(i); render(); }]);
+ if (all) bs.push(['Sign off and file', signed]);
+ opts._b = bs;
+ opts.innerHTML = bs.map((b,i) => i < CHECK.length
+  ? `<button type="button" class="opt" data-i="${i}" aria-pressed="${ticks.has(i)}">${esc(b[0])}</button>`
+  : `<button type="button" class="btn opt" data-i="${i}">${esc(b[0])}</button>`).join('');
+};
+const verify = () => { ticks.clear(); render(); };
+const signed = () => { stamp.classList.add('on'); line('a', 'Filed, with your repro and evidence attached. Nice work.', [['Play again', begin]]); };
+begin();
+}
+</script>
+<script>
+/* particle world: a fixed star field; near each chapter heading the points gather into that chapter's shape */
+{
+const cv = document.getElementById('pc'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gl = cv.getContext('webgl', { antialias: false, alpha: true });
+if (!gl) cv.remove(); else setTimeout(start, 30);
+
+async function start() {
+  const N = innerWidth < 760 ? 13000 : 26000;
+  const peg = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'media/pegasus-poster.webp'; });
+  try { await Promise.race([document.fonts.load('700 200px "Chakra Petch"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+
+  const q = Math.sqrt, ab = Math.abs, mn = Math.min, mx_ = Math.max, R = Math.random, gs = () => (R() + R() + R() - 1.5) * .82;
+  const sm = (a, b, k) => { const h = mx_(k - ab(a - b), 0) / k; return mn(a, b) - h * h * k * .25; };
+  const ell = (x, y, z, cx, cy, cz, rx, ry, rz) => { const dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz; return (q(dx * dx + dy * dy + dz * dz) - 1) * mn(rx, ry, rz); };
+  const cap = (x, y, z, ax, ay, az, bx, by, bz, r) => { const px = x - ax, py = y - ay, pz = z - az, ex = bx - ax, ey = by - ay, ez = bz - az; let h = (px * ex + py * ey + pz * ez) / (ex * ex + ey * ey + ez * ez); h = h < 0 ? 0 : h > 1 ? 1 : h; const ux = px - ex * h, uy = py - ey * h, uz = pz - ez * h; return q(ux * ux + uy * uy + uz * uz) - r; };
+  const box = (x, y, z, cx, cy, cz, hx, hy, hz, r) => { const a = ab(x - cx) - hx + r, b = ab(y - cy) - hy + r, c = ab(z - cz) - hz + r, A = mx_(a, 0), B = mx_(b, 0), C = mx_(c, 0); return q(A * A + B * B + C * C) + mn(mx_(a, b, c), 0) - r; };
+  const tor = (x, y, z, Rr, r) => { const a = q(x * x + y * y) - Rr; return q(a * a + z * z) - r; };
+  const bust = (x, y, z) => {
+    x = ab(x);
+    let d = ell(x, y, z, 0, .43, -.03, .2, .235, .235);
+    d = sm(d, ell(x, y, z, 0, .29, .05, .15, .2, .165), .08);
+    d = sm(d, ell(x, y, z, 0, .13, .09, .085, .07, .08), .07);
+    d = sm(d, ell(x, y, z, 0, .295, .22, .026, .07, .055), .04);
+    d = sm(d, ell(x, y, z, .075, .405, .165, .07, .025, .04), .04);
+    d = sm(d, ell(x, y, z, .205, .32, -.02, .022, .062, .04), .02);
+    d = -sm(-d, ell(x, y, z, .075, .362, .225, .032, .018, .028), .04);
+    d = sm(d, cap(x, y, z, 0, .14, -.04, 0, -.14, -.06, .092), .06);
+    d = sm(d, ell(x, y, z, 0, -.3, -.06, .5, .15, .19), .12);
+    d = sm(d, ell(x, y, z, .45, -.38, -.06, .14, .17, .15), .1);
+    return sm(d, ell(x, y, z, 0, -.62, -.02, .4, .36, .2), .14);
+  };
+  const tank = (x, y, z) => {
+    const az = ab(z);
+    let d = box(x, y, z, 0, -.02, 0, .52, .085, .26, .03);
+    d = sm(d, box(x, y, z, -.06, .12, 0, .2, .075, .17, .06), .03);
+    d = mn(d, cap(x, y, z, .12, .13, 0, .82, .15, 0, .024));
+    d = mn(d, cap(x, y, z, .76, .149, 0, .83, .151, 0, .04));
+    d = mn(d, box(x, y, az, 0, -.14, .3, .6, .095, .07, .09));
+    for (let i = 0; i < 6; i++) d = mn(d, ell(x, y, az, -.45 + i * .18, -.14, .375, .075, .075, .02));
+    return mn(d, box(x, y, z, -.08, .21, .06, .05, .02, .05, .015));
+  };
+  const stamp = (x, y, z) => mn(tor(x, y, z, .8, .05), tor(x, y, z, .64, .015), cap(x, y, z, -.34, -.03, 0, -.09, -.28, 0, .075), cap(x, y, z, -.09, -.28, 0, .42, .28, 0, .075));
+  const rocket = (x, y, z) => {
+    let d = sm(cap(x, y, z, 0, -.35, 0, 0, .3, 0, .2), ell(x, y, z, 0, .48, 0, .19, .4, .19), .1);
+    d = mn(d, box(x, y, z, 0, -.5, 0, .45, .13, .018, .015), box(x, y, z, 0, -.5, 0, .018, .13, .45, .015));
+    return mn(d, cap(x, y, z, 0, -.62, 0, 0, -.7, 0, .12));
+  };
+
+  /* samplers: each returns N points as x, y, z, brightness */
+  function surf(sdf, bb, ymin, sc) {
+    const o = new Float32Array(N * 4), e = .004; let m = 0;
+    for (let t = 0; m < N && t < N * 400; t++) {
+      let x = bb[0] + R() * (bb[3] - bb[0]), y = bb[1] + R() * (bb[4] - bb[1]), z = bb[2] + R() * (bb[5] - bb[2]), d = sdf(x, y, z), nx, ny, nz;
+      if (ab(d) > .05) continue;
+      for (let it = 0; it < 3; it++) {
+        nx = sdf(x + e, y, z) - sdf(x - e, y, z); ny = sdf(x, y + e, z) - sdf(x, y - e, z); nz = sdf(x, y, z + e) - sdf(x, y, z - e);
+        const l = q(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l; x -= nx * d; y -= ny * d; z -= nz * d; d = sdf(x, y, z);
+      }
+      if (ab(d) > .008 || y < ymin) continue;
+      o[m * 4] = x * sc; o[m * 4 + 1] = y * sc; o[m * 4 + 2] = z * sc;
+      o[m * 4 + 3] = (.22 + .78 * mx_(0, nx * -.42 + ny * .55 + nz * .72)) * mn(1, mx_(.1, (y - ymin) / .35)); m++;
+    }
+    for (let i = m; i < N; i++) { const j = (R() * m | 0) * 4; o.set(o.subarray(j, j + 4), i * 4); }
+    return o;
+  }
+  function wire(segs, r, balls) {
+    const o = new Float32Array(N * 4), L = segs.map(s => q((s[3] - s[0]) ** 2 + (s[4] - s[1]) ** 2 + (s[5] - s[2]) ** 2)), tot = L.reduce((a, b) => a + b, 0), nb = balls ? N * .45 | 0 : 0;
+    for (let i = 0; i < N; i++) {
+      if (i < nb) { const b = balls[i % balls.length]; let x = gs(), y = gs(), z = gs(); const l = q(x * x + y * y + z * z) || 1, rr = b[3] * (.75 + R() * .25); o[i * 4] = b[0] + x / l * rr; o[i * 4 + 1] = b[1] + y / l * rr; o[i * 4 + 2] = b[2] + z / l * rr; o[i * 4 + 3] = .4; continue; }
+      let t = R() * tot, k = 0; while (k < L.length - 1 && t > L[k]) t -= L[k++];
+      const s = segs[k], u = R();
+      o[i * 4] = s[0] + (s[3] - s[0]) * u + gs() * r; o[i * 4 + 1] = s[1] + (s[4] - s[1]) * u + gs() * r; o[i * 4 + 2] = s[2] + (s[5] - s[2]) * u + gs() * r; o[i * 4 + 3] = .3 + R() * .35;
+    }
+    return o;
+  }
+  const boxEdges = (cx, cy, cz, hx, hy, hz) => { const e = []; for (const a of [-1, 1]) for (const b of [-1, 1]) { e.push([cx - hx, cy + a * hy, cz + b * hz, cx + hx, cy + a * hy, cz + b * hz], [cx + a * hx, cy - hy, cz + b * hz, cx + a * hx, cy + hy, cz + b * hz], [cx + a * hx, cy + b * hy, cz - hz, cx + a * hx, cy + b * hy, cz + hz]); } return e; };
+  function text(str) {
+    const W = 900, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.font = '700 330px "Chakra Petch",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(str, W / 2, H / 2 + 14);
+    const d = x.getImageData(0, 0, W, H).data, o = new Float32Array(N * 4);
+    for (let i = 0, g = 0; i < N && g < N * 200; g++) { const px = R() * W | 0, py = R() * H | 0; if (d[(py * W + px) * 4 + 3] < 128) continue; o[i * 4] = (px / W - .5) * 2.25; o[i * 4 + 1] = -(py / H - .5); o[i * 4 + 2] = gs() * .05; o[i * 4 + 3] = .3 + R() * .4; i++; }
+    return o;
+  }
+  function funnel() {
+    const o = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) { const ring = R() < .7, v = ring ? (R() * 8 | 0) / 7 : R(), y = .85 - v * 1.7, r = .16 + .78 * (1 - v) ** 1.6, a = R() * 6.2832, j = ring ? .008 : 0; o[i * 4] = Math.cos(a) * r + gs() * j; o[i * 4 + 1] = y + gs() * j; o[i * 4 + 2] = Math.sin(a) * r + gs() * j; o[i * 4 + 3] = ring ? .9 : .3; }
+    return o;
+  }
+  function relief(im) {
+    const W = 640, H = 267, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, o = new Float32Array(N * 4), col = new Float32Array(N * 3);
+    for (let i = 0, g = 0; i < N && g < N * 300; g++) {
+      const px = R() * W | 0, py = R() * H | 0, k = (py * W + px) * 4, r = d[k] / 255, gr = d[k + 1] / 255, b = d[k + 2] / 255, l = .3 * r + .59 * gr + .11 * b;
+      if (R() > mx_(0, 1.2 - ((px / W - .46) / .47) ** 2 - ((py / H - .55) / .5) ** 2) * (.3 + l)) continue;
+      o[i * 4] = (px / W - .5) * 2.4; o[i * 4 + 1] = -(py / H - .5); o[i * 4 + 2] = (l - .5) * .35; o[i * 4 + 3] = .42;
+      col[i * 3] = r; col[i * 3 + 1] = gr; col[i * 3 + 2] = b; i++;
+    }
+    return [o, col];
+  }
+  const dagN = [[0, .78, 0, .1], [-.84, .08, 0, .085], [-.28, .08, 0, .085], [.28, .08, 0, .085], [.84, .08, 0, .085], [0, -.7, 0, .13]];
+  const dagS = [1, 2, 3, 4].flatMap(i => [[...dagN[0].slice(0, 3), ...dagN[i].slice(0, 3)], [...dagN[i].slice(0, 3), ...dagN[5].slice(0, 3)]]);
+  const mixv = [7853, 7394, 2185, 1019, 243, 32].map(v => mx_(.05, v / 7853 * 1.5));
+  const pg = peg ? relief(peg) : null;
+  /* build lazily: [maker, flat (sways instead of spinning)] */
+  const MAKE = {
+    hero: [() => surf(bust, [-.7, -.82, -.35, .7, .7, .32], -.8, 1.25), 0],
+    crew: [() => wire(dagS, .012, dagN), 1],
+    gate: [() => surf(stamp, [-.9, -.9, -.1, .9, .9, .1], -9, 1), 0],
+    games: [() => surf(tank, [-.72, -.26, -.42, .9, .26, .42], -9, 1.3), 0],
+    contract: [() => text('157'), 1],
+    agents: [funnel, 0],
+    armory: [() => wire([...boxEdges(0, 0, 0, .68, .68, .68), ...boxEdges(0, 0, 0, .3, .3, .3)], .012), 0],
+    telemetry: [() => wire(mixv.flatMap((h, i) => boxEdges(-.8 + i * .32, -.7 + h / 2, 0, .11, h / 2, .11)), .01), 1],
+    render: [() => pg ? pg[0] : surf(tank, [-.72, -.26, -.42, .9, .26, .42], -9, 1.3), 1],
+    shipped: [() => surf(rocket, [-.5, -.8, -.5, .5, .95, .5], -9, 1.05), 0]
+  };
+  const built = {};
+
+  const VS = `attribute vec4 aS,rnd;attribute vec3 aF,aC;
+uniform float uF,uT,uAsp,uSc,uRy,uRx,uH,uCol,uScroll;uniform vec2 uCen;varying vec4 vC;
+void main(){
+float k=rnd.y>.84?0.:clamp(uF*1.5-rnd.x*.5,0.,1.);k=k*k*(3.-2.*k);
+vec3 f=aF;float z=fract(f.z-uScroll*.5-uT*.004*(.3+rnd.z));float pz=.07+z;
+vec2 fp=f.xy*1.12/pz;float zf=smoothstep(1.,.8,z)*smoothstep(0.,.12,z);
+vec3 p=aS.xyz+(rnd.yzw-.5)*step(.74,rnd.z)*.34;
+float cy=cos(uRy),sy=sin(uRy),cx=cos(uRx),sx=sin(uRx);
+p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);
+p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+float d=3.4/(3.4-p.z);
+vec2 sp=uCen+vec2(p.x/uAsp,p.y)*uSc*d;
+float w=sin(k*3.14159);
+vec2 pos=mix(fp,sp,k)+vec2(cos(rnd.w*40.),sin(rnd.w*40.))*w*.07;
+gl_Position=vec4(pos,0.,1.);
+float loose=step(.74,rnd.z);
+gl_PointSize=mix(min(uH*.012,uH*.0021*(.6+rnd.w*.6)/pz),uH*.0058*d*(.65+rnd.w*.6)*(1.-loose*.35),k);
+vec3 star=mix(vec3(.8,.92,.55),vec3(1.,.72,.36),step(.93,rnd.w));
+vec3 body=mix(mix(vec3(.93,1.,.74),vec3(.84,1.,.3),rnd.w*.7),aC*1.5,uCol);
+float a=mix((.3+.5*rnd.z)*zf*(rnd.y>.84?1.:.12),aS.w*(.7-loose*.4)*clamp(.75+p.z*.5,.35,1.2),k);
+vC=vec4(mix(star,body,k),a);}`;
+  const FS = 'precision mediump float;varying vec4 vC;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.12,d)*vC.a;gl_FragColor=vec4(vC.rgb*a,a);}';
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
+  gl.useProgram(pr);
+  const attr = (name, data, n, dyn) => { const l = gl.getAttribLocation(pr, name), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return b; };
+  const fld = new Float32Array(N * 3), rnd = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) { fld[i * 3] = R() * 2 - 1; fld[i * 3 + 1] = R() * 2 - 1; fld[i * 3 + 2] = R(); for (let j = 0; j < 4; j++) rnd[i * 4 + j] = R(); }
+  attr('aF', fld, 3); attr('rnd', rnd, 4);
+  const bS = attr('aS', new Float32Array(N * 4), 4, 1), bC = attr('aC', pg ? pg[1] : new Float32Array(N * 3), 3);
+  const U = {}; ['uF', 'uT', 'uAsp', 'uSc', 'uRy', 'uRx', 'uH', 'uCol', 'uScroll', 'uCen'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+
+  /* anchors: the hero, then every chapter heading */
+  const A = [{ el: document.getElementById('hero'), id: 'hero' }, ...[...document.querySelectorAll('.ch')].filter(s => MAKE[s.id] && s.querySelector('.chh')).map(s => ({ el: s.querySelector('.chh'), id: s.id }))];
+  let loaded = '', f = 0, mx = 0, my = 0, tx = 0, ty = 0, asp = 1, raf = 0, spin = 0, last = 0;
+  const load = id => { built[id] = built[id] || MAKE[id][0](); gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferSubData(gl.ARRAY_BUFFER, 0, built[id]); loaded = id; };
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+    asp = w / h;
+  }
+  function draw(now) {
+    size();
+    const vh = innerHeight, wide = innerWidth > 860; let best = A[0], bd = 1e9, by = 0;
+    for (const a of A) { const r = a.el.getBoundingClientRect(), y = a.id === 'hero' ? r.top + (wide ? r.height * .5 : vh * .24) : wide ? r.top + r.height / 2 : r.top + vh * .17, d = ab(y - vh * .5); if (d < bd) { bd = d; best = a; by = y; } }
+    let want = 1 - mn(1, mx_(0, (bd - vh * .3) / (vh * .4)));
+    if (best.id !== loaded) { want = 0; if (f < .02) load(best.id); }
+    const dt = mn(200, now - last); last = now; spin += dt * .00028;
+    f += (want - f) * (reduce ? 1 : 1 - Math.exp(-dt / 260));
+    mx += (tx - mx) * .05; my += (ty - my) * .05;
+    const flat = MAKE[loaded][1];
+    gl.uniform1f(U.uF, f); gl.uniform1f(U.uT, reduce ? 0 : now / 1000); gl.uniform1f(U.uAsp, asp); gl.uniform1f(U.uH, cv.height);
+    const s = (by - vh * .5) / vh, ds = mn(2.4, mx_(.45, 1 - s * 1.1)), base = innerWidth > 1100 ? .62 : wide ? .5 : mn(.36, .8 * asp);
+    gl.uniform1f(U.uSc, base * ds); gl.uniform1f(U.uRy, (flat ? Math.sin(spin * 2.2) * .4 + s * 1.1 : spin + scrollY * .0014) + mx * .6); gl.uniform1f(U.uRx, (loaded === 'hero' || flat ? 0 : .28) + s * .7 + my * .25);
+    gl.uniform1f(U.uCol, loaded === 'render' && pg ? 1 : 0); gl.uniform1f(U.uScroll, reduce ? 0 : scrollY / vh * .5);
+    gl.uniform2f(U.uCen, wide ? .5 : 0, 1 - 2 * by / vh);
+    gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+  }
+  load('hero'); cv.classList.add('on');
+  if (reduce) { cv.classList.add('still'); f = 1; draw(0); addEventListener('resize', () => draw(0)); return; }
+  const loop = now => { draw(now); raf = document.hidden ? 0 : requestAnimationFrame(loop); };
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(loop); });
+  raf = requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
